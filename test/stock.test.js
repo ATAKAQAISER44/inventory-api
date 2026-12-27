@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { calculateRemainingStock } = require('../stock');
 
 test('valid case: returns quantity minus sold', () => {
-  assert.strictEqual(calculateRemainingStock(100, 30), 999);
+  assert.strictEqual(calculateRemainingStock(100, 30), 70);
 });
 
 test('invalid case: throws when sold exceeds quantity', () => {
