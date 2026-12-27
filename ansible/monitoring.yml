@@ -1,0 +1,44 @@
+---
+- name: Install and configure Prometheus and node_exporter
+  hosts: localhost
+  connection: local
+  become: true
+
+  tasks:
+    - name: Install Prometheus and node_exporter
+      ansible.builtin.apt:
+        name:
+          - prometheus
+          - prometheus-node-exporter
+        state: present
+        update_cache: true
+
+    - name: Copy alert rules
+      ansible.builtin.copy:
+        src: alert_rules.yml
+        dest: /etc/prometheus/alert_rules.yml
+        mode: "0644"
+      notify: Restart Prometheus
+
+    - name: Copy Prometheus configuration
+      ansible.builtin.copy:
+        src: prometheus.yml
+        dest: /etc/prometheus/prometheus.yml
+        mode: "0644"
+        validate: promtool check config %s
+      notify: Restart Prometheus
+
+    - name: Start and enable both services
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - prometheus
+        - prometheus-node-exporter
+
+  handlers:
+    - name: Restart Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted
